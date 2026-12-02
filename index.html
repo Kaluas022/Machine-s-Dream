@@ -2164,8 +2164,11 @@
 
   async function syncOnlineScore() {
     if (!ONLINE_RANKING_API_URL) return;
+    if (!isAccessUnlocked()) return;
     try {
       const recordUrl = ONLINE_RANKING_API_URL.replace(/\.json$/, "/" + playerUid + ".json");
+      const payload = getMyRankingPayload();
+      payload.passCode = SECRET_PASS;
       await fetch(recordUrl, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -2270,10 +2273,12 @@
       }
     }
 
-    const idxMe = allPlayers.findIndex(function(p) { return p && p.uid === playerUid; });
-    const myEntry = getMyRankingPayload();
-    if (idxMe >= 0) allPlayers[idxMe] = myEntry;
-    else allPlayers.push(myEntry);
+    if (isAccessUnlocked()) {
+      const idxMe = allPlayers.findIndex(function(p) { return p && p.uid === playerUid; });
+      const myEntry = getMyRankingPayload();
+      if (idxMe >= 0) allPlayers[idxMe] = myEntry;
+      else allPlayers.push(myEntry);
+    }
 
     cachedRankingPlayers = allPlayers;
     switchRankingTab(currentRankingTab);
@@ -7461,11 +7466,17 @@
     if (inputEl.value.trim() === SECRET_PASS) {
       localStorage.setItem(PASS_STORAGE_KEY, SECRET_PASS);
       overlay.style.display = "none";
+      syncOnlineScore();
     } else {
       errEl.textContent = "× 合言葉が違います";
       inputEl.value = "";
       inputEl.focus();
     }
+  }
+
+  function isAccessUnlocked() {
+    return (typeof PASS_STORAGE_KEY !== "undefined" && typeof SECRET_PASS !== "undefined" &&
+            localStorage.getItem(PASS_STORAGE_KEY) === SECRET_PASS);
   }
 
 </script>
