@@ -1472,6 +1472,17 @@
 </head>
 <body>
 
+  <div id="access-lock-overlay" style="position:fixed; inset:0; background:radial-gradient(circle, #18181b 0%, #09090b 100%); z-index:999999; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#f4f4f5; font-family:sans-serif; padding:20px;">
+    <div style="background:#121216; border:2px solid #facc15; border-radius:12px; padding:24px 28px; max-width:340px; width:100%; text-align:center; box-shadow:0 0 25px rgba(250, 204, 21, 0.25);">
+      <div style="font-size:36px; margin-bottom:8px;">🔒</div>
+      <div style="font-size:18px; font-weight:900; color:#fde047; margin-bottom:6px;">LIMITED ACCESS</div>
+      <div style="font-size:12px; color:#a1a1aa; margin-bottom:16px;">招待されたプレイヤー専用の合言葉を入力してください</div>
+      <input type="password" id="access-pass-input" placeholder="合言葉を入力..." onkeydown="if(event.key==='Enter') checkAccessPassword()" style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:6px; border:1px solid #52525b; background:#27272a; color:#ffffff; font-size:14px; text-align:center; margin-bottom:12px; outline:none;" />
+      <button onclick="checkAccessPassword()" style="width:100%; padding:10px; border-radius:6px; border:none; background:linear-gradient(135deg, #eab308, #ca8a04); color:#000000; font-weight:900; font-size:14px; cursor:pointer;">認証してゲームを開始</button>
+      <div id="access-pass-error" style="color:#f87171; font-size:12px; margin-top:10px; min-height:16px;"></div>
+    </div>
+  </div>
+
   <div class="header-area">
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center;">
       <h1 style="margin:0;">Machine's Dream</h1>
@@ -7427,6 +7438,34 @@
     renderCubeUI();
     updateUI();
     saveGame();
+  }
+
+  const SECRET_PASS = "MDC_beta";
+  const PASS_STORAGE_KEY = "machines_dream_unlocked_v1";
+
+  (function initAccessLock() {
+    const overlay = document.getElementById("access-lock-overlay");
+    if (!overlay) return;
+
+    if (localStorage.getItem(PASS_STORAGE_KEY) === SECRET_PASS) {
+      overlay.style.display = "none";
+    }
+  })();
+
+  function checkAccessPassword() {
+    const inputEl = document.getElementById("access-pass-input");
+    const errEl = document.getElementById("access-pass-error");
+    const overlay = document.getElementById("access-lock-overlay");
+    if (!inputEl || !overlay) return;
+
+    if (inputEl.value.trim() === SECRET_PASS) {
+      localStorage.setItem(PASS_STORAGE_KEY, SECRET_PASS);
+      overlay.style.display = "none";
+    } else {
+      errEl.textContent = "× 合言葉が違います";
+      inputEl.value = "";
+      inputEl.focus();
+    }
   }
 
 </script>
