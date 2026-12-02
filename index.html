@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Machine's Dream</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎲</text></svg>">
 <style>
   .cabinet {
     display: inline-flex;
@@ -2172,7 +2173,7 @@
       await fetch(recordUrl, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(getMyRankingPayload())
+        body: JSON.stringify(payload)
       });
     } catch (e) {
       console.warn("Ranking sync skipped:", e);
